@@ -82,8 +82,9 @@ class Piece(val which: Int) {
     var row = 0; private set
     var longest = 0; private set
     var over = false; private set
-    /** The note the last stroke was for, or the last one lost. */
+    /** The note the last stroke was for, and the last one lost. */
     var last = -1; private set
+    var dropped = -1; private set
     private var first = 0
     val score get() = fine * 2 + near
     val most get() = notes.size * 2
@@ -112,7 +113,7 @@ class Piece(val which: Int) {
         if (over) return 0
         var did = 0
         while (first < notes.size && (fate[first] != AHEAD || notes[first].at + NEAR < at)) {
-            if (fate[first] == AHEAD) { fate[first] = LOST; lost++; row = 0; last = first; did = did or LOST_ONE }
+            if (fate[first] == AHEAD) { fate[first] = LOST; lost++; row = 0; dropped = first; did = did or LOST_ONE }
             first++
         }
         if (at >= jangdan.length) { over = true; did = did or OVER }

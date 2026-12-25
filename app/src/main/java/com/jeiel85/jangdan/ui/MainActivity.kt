@@ -100,6 +100,13 @@ private const val RULES = "장구를 장단에 맞춰 쳐요. 화면 왼쪽을 �
     "화면에서 나갔다 오거나 이 창을 닫은 뒤에는 멈춰 있다가, 북을 치면 이어서 가요."
 /** How long after a piece is over its panel comes, in seconds. */
 private const val END = .9f
+/**
+ * A touch is told a little after it happened. So as time goes by a note is given up this many milliseconds later than a stroke could still be for it
+ * (a stroke is judged by its own time, and loses the notes that were past by then itself); and the strokes that come this soon after the one that
+ * set the piece off or sent it on (the other thumb of the same press) only sound.
+ */
+private const val LATE = 60
+private const val TOGETHER = 120
 
 /**
  * The whole yard: the rhythm's name, the score and the row on top, the strokes coming down, and the drum whose two heads are the two halves of the screen.
@@ -107,7 +114,7 @@ private const val END = .9f
  * a panel that is open ("pick", "rules" or none), a piece already under way or over and its time, a cheer showing, whether it beat the best, and time standing still.
  * `tell`, if given, is told what happens as it happens (see MainActivity.tell): "pads lx ly rx ry" (where the two heads are on the screen), "pick 1", "go",
  * "strike 1 4625 fine 7" (the head, the piece's time in milliseconds, what it was: fine, near, half or stray, and the note it was for),
- * "lost 9 3" (the last note lost and how many are by now), "over 61 28 5 3 19" (score, fine, near, lost, longest row), "again", "held" and "goes".
+ * "lost 9 3" (the last note lost and how many are by now; written before the stroke that found it past its time), "over 61 28 5 3 19" (score, fine, near, lost, longest row), "again", "held" and "goes".
  */
 @Composable
 fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, save: () -> Unit, chose: (Int) -> Unit = {}, first: Int = 0, awake: Boolean = true,
@@ -121,6 +128,7 @@ fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sa
     val cheer = remember { floatArrayOf(time - 120f, cheered.toFloat()) }
     /** The moment (of the system's clock since boot, as touches are stamped) at which the piece's time was none, and the next beat to be ticked. */
     val origin = remember { longArrayOf(0L) }
+    val sentAt = remember { longArrayOf(0L) }
     val nextBeat = remember { intArrayOf(0) }
     var began by remember { mutableStateOf(time > 0f) }
     /** Whether the piece is waiting to be sent on: after the yard was out of sight and after a panel was open. It goes on with the next stroke. */
@@ -155,15 +163,16 @@ fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sa
         var last = 0L
         while (true) {
             val frame = withFrameNanos { it }; val passed = if (last == 0L) 0f else ((frame - last) / 1e9f).coerceAtMost(.1f); last = frame
-            clock += passed
             val q = piece
+            // (The clock goes only while something moves: a piece going, a head just struck, the end coming. A yard that waits is not drawn again.)
+            if ((began && !held) || clock - maxOf(struck[0], struck[1]) < .3f) clock += passed
             if (q.over) { if (!shown && clock - endedAt >= END) shown = true; continue }
             if (!began || held) continue
             val t = (SystemClock.uptimeMillis() - origin[0]).toInt(); val r = q.jangdan
             // The beat is ticked through the round to come in on and the rounds, not after.
             while (nextBeat[0] * r.beat <= t && nextBeat[0] < (r.rounds + 1) * r.beats) { sound.beat(nextBeat[0] % r.beats == 0); nextBeat[0]++ }
-            val did = q.pass(t); now = t.toFloat()
-            if (did and LOST_ONE != 0) tell?.invoke("lost ${q.last} ${q.lost}")
+            val did = q.pass(t - LATE); now = t.toFloat()
+            if (did and LOST_ONE != 0) tell?.invoke("lost ${q.dropped} ${q.lost}")
             if (did and OVER != 0) finish(q)
             told(q)
         }
@@ -175,19 +184,20 @@ fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sa
         // (Nothing is struck while a panel is open or after the end, however the touch got here.)
         if (sheet == "" && !q.over) {
             sound.drum(side); struck[side - 1] = clock
-            if (!began) { origin[0] = uptime; nextBeat[0] = 0; began = true; tell?.invoke("go"); beat++ }
-            else if (held) { origin[0] = uptime - now.toLong(); held = false; tell?.invoke("goes") }
-            else {
+            if (!began) { origin[0] = uptime; sentAt[0] = uptime; nextBeat[0] = 0; began = true; tell?.invoke("go"); beat++ }
+            else if (held) { origin[0] = uptime - now.toLong(); sentAt[0] = uptime; held = false; tell?.invoke("goes") }
+            else if (uptime - sentAt[0] >= TOGETHER) {
                 val t = (uptime - origin[0]).toInt(); val did = q.strike(side, t); val what = did and (FINE_ONE or NEAR_ONE)
                 if (what != 0) { cheer[0] = t.toFloat(); cheer[1] = what.toFloat() }
+                // (What the stroke found past its time first, then the stroke: in the order they happened.)
+                if (did and LOST_ONE != 0) tell?.invoke("lost ${q.dropped} ${q.lost}")
                 tell?.invoke("strike $side $t ${if (did and FINE_ONE != 0) "fine" else if (did and NEAR_ONE != 0) "near" else if (did and HALF != 0) "half" else "stray"} ${q.last}")
-                if (did and LOST_ONE != 0) tell?.invoke("lost ${q.last} ${q.lost}")
                 if (did and OVER != 0) finish(q)
                 told(q)
             }
         }
     }
-    fun fresh(which: Int, word: String) {
+    fun anew(which: Int, word: String) {
         piece = Piece(which); began = false; held = false; now = 0f; shown = false; fresh = false; score = 0; row = 0; cheer[0] = -9999f; cheer[1] = 0f; nextBeat[0] = 0; sheet = ""
         tell?.invoke(word); beat++
     }
@@ -243,7 +253,7 @@ fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sa
                 Text("최고 ${best.most[p.which]}점", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = INK)
                 if (fresh) Text("새 기록", Modifier.padding(start = 8.dp).clip(RoundedCornerShape(8.dp)).background(RED).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
-            Button({ fresh(p.which, "again") }, Modifier.padding(top = 16.dp).heightIn(min = 52.dp).widthIn(min = 180.dp)) { Text("다시 치기", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+            Button({ anew(p.which, "again") }, Modifier.padding(top = 16.dp).heightIn(min = 52.dp).widthIn(min = 180.dp)) { Text("다시 치기", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             TextButton({ sheet = "pick" }, Modifier.padding(top = 4.dp).heightIn(min = 48.dp)) { Text("장단 고르기", fontSize = 15.sp, color = INK) }
         }
         if (sheet == "pick") Panel("장단 고르기", { sheet = "" }) {
@@ -251,7 +261,7 @@ fun Madang(best: Best, sound: Sounds, soundOn: Boolean, setSound: () -> Unit, sa
                 val called = words(r.plain, r.split); val record = if (best.most[i] > 0) "최고 ${best.most[i]} / ${chartSize(i) * 2}" else "기록 없음"
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(if (i == p.which) GOLD.copy(alpha = .35f) else INK.copy(alpha = .06f))
-                        .clickable(role = Role.Button) { chose(i); fresh(i, "pick $i") }.semantics(mergeDescendants = true) { contentDescription = "${r.name}. $called. $record" }.padding(horizontal = 14.dp, vertical = 10.dp),
+                        .clickable(role = Role.Button) { chose(i); anew(i, "pick $i") }.semantics(mergeDescendants = true) { contentDescription = "${r.name}. $called. $record" }.padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(r.name, Modifier.weight(1f).clearAndSetSemantics { }, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = INK)

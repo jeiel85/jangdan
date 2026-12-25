@@ -179,7 +179,7 @@ shot("4-going")
 home = time.time(); sh("input keyevent 3"); away = time.time(); time.sleep(4); sh(f"am start -W -n {PKG}/com.jeiel85.jangdan.ui.MainActivity"); time.sleep(2.5)
 log.take(); during = [w for t, w in log.all if w[0] in ("strike", "lost", "over") and t > away + 1.5]; check(not during and log.said("held", home), f"nothing goes while the yard is out of sight, nor when it is back ({during[:3]})")
 check(waits(ON), "it waits where it was"); shot("5-waiting")
-t = time.time(); strike(2); check(log.wait("goes", 4, t) is not None and not log.said("strike", t), "a stroke sends it on, and is not a stroke of the piece")
+t = time.time(); strike(3); time.sleep(.6); check(log.wait("goes", 4, t) is not None and not log.said("strike", t), "two thumbs send it on, and neither is a stroke of the piece")
 t = time.time(); tap(HELP); check(log.wait("held", 6, t) is not None, "opening the rules holds it"); check(lambda: (yard() or {}).get("panel") == "rules", "the rules open in the middle of a piece"); sh("input keyevent 4"); check(waits(ON), "and it waits when they are closed")
 t = time.time(); strike(1); check(log.wait("goes", 4, t) is not None, "a stroke sends it on again")
 n = 0
@@ -197,8 +197,12 @@ for at, w in log.all:
 judge.passed(length(J) + NEAR + 1)
 check(not wrong, f"each of the {strokes} strokes was what its time makes it: {wrong[:3]}")
 check((fine, near, lost, longest) == (judge.fine, judge.near, judge.lost, judge.longest) and score == 2 * fine + near and fine + near + lost == len(judge.notes), f"the end agrees with that count: {over[1:]} against {(judge.fine, judge.near, judge.lost, judge.longest)}")
-# (How many notes a blind stroke meets is not known before this has been run once: at least one must have been played, and at least one stroke of both heads taken as one or as a half.)
-check(strokes >= 20 and fine + near >= 1 and any(w[3] in ("half",) or (w[3] in ("fine", "near") and judge.notes[int(w[4])][1] == 3) for t, w in log.all if w[0] == "strike" and t >= t0), f"{strokes} strokes, {fine + near} notes played, both heads among them")
+# (How many notes a blind stroke meets is not known before this has been run once: at least one must have been played.)
+check(strokes >= 20 and fine + near >= 1, f"{strokes} strokes, {fine + near} notes played")
+# Both heads at once: a note of both heads played whole. A touch alone takes half a second, so that only happens when the two touches sent side by side
+# come in as two fingers down together. (If the emulator does not take them so, this has to be shown another way: it must not pass on a half.)
+both = [w for t, w in log.all if w[0] == "strike" and t >= t0 and w[3] in ("fine", "near") and judge.notes[int(w[4])][1] == 3]
+check(len(both) >= 1, f"a note of both heads was played whole by two touches together: {len(both)}")
 check(lambda: (yard() or {}).get("panel") == "end", "the end panel comes up"); g = yard(); shot("6-end"); most = 2 * len(judge.notes)
 check(named(f"{score} / {most}점", g["xml"]) and g["score"] == score and named(f"얼쑤 {fine} · 좋다 {near} · 놓침 {lost}", g["xml"]) and named(f"가장 길게 이어 친 수 {longest}", g["xml"]) and named(f"최고 {score}점", g["xml"]) and not named("새 기록", g["xml"]), "the panel says how the piece went; a first piece beats nothing")
 check(lambda: saved() == ([1, 0, 0, 0, score], 3), "written down")

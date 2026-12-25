@@ -66,6 +66,8 @@ class CoreTest {
         for (i in 0..1) { p.strike(KUNG, p.notes[i].at); p.strike(DEOK, p.notes[i].at) }; assertEquals(2, p.row); assertEquals(DEOK, p.notes[2].stroke)
         assertEquals(STRAY, p.strike(KUNG, p.notes[2].at)); assertEquals(0, p.row); assertEquals(2, p.longest); assertEquals(AHEAD, p.fate[2])
         assertEquals(FINE_ONE, p.strike(DEOK, p.notes[2].at + 5)); assertEquals(1, p.row); assertEquals(6, p.score); assertEquals(j.round + 5 * j.cell, p.notes[2].at)
+        // A stroke that comes after a note's time is past says both: that note is lost, and what the stroke itself was for. Which note was lost and which was struck are kept apart.
+        assertEquals(LOST_ONE or FINE_ONE, p.strike(DEOK, p.notes[4].at)); assertEquals(3, p.dropped); assertEquals(4, p.last); assertEquals(LOST, p.fate[3]); assertEquals(FINELY, p.fate[4]); assertEquals(1, p.row)
     }
 
     @Test fun `of two notes near a stroke the earlier one is played, and one that is passed over is lost in its turn`() {
@@ -77,7 +79,7 @@ class CoreTest {
         assertEquals(NEAR_ONE, p.strike(DEOK, p.notes[a].at + 150)); assertEquals(NEARLY, p.fate[a]); assertEquals(AHEAD, p.fate[a + 1])
         assertEquals(FINE_ONE, p.strike(DEOK, p.notes[a + 1].at)); assertEquals(2, p.row)
         // Nothing struck: each is lost once its time is NEAR past, in order, and time passed twice loses nothing twice.
-        assertEquals(0, p.pass(p.notes[a + 2].at + NEAR)); assertEquals(LOST_ONE, p.pass(p.notes[a + 2].at + NEAR + 1)); assertEquals(a + 2, p.last); assertEquals(0, p.row); assertEquals(lost + 1, p.lost)
+        assertEquals(0, p.pass(p.notes[a + 2].at + NEAR)); assertEquals(LOST_ONE, p.pass(p.notes[a + 2].at + NEAR + 1)); assertEquals(a + 2, p.dropped); assertEquals(a + 1, p.last); assertEquals(0, p.row); assertEquals(lost + 1, p.lost)
         assertEquals(0, p.pass(p.notes[a + 2].at + NEAR + 1)); assertEquals(lost + 1, p.lost); assertEquals(2, p.longest)
     }
 
