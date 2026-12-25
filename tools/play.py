@@ -213,8 +213,15 @@ if score > 0:
 
 # Other shapes of screen: opened anew in each, both heads are on the screen, left and right of the middle, and a piece waits.
 def whole(what, wide, high):
-    log.take(); log.box = None; g = start(); log.take(); b = log.box
-    shot(what.replace(" ", "-")); check(b is not None and 0 < b[0] < wide / 2 < b[2] < wide and 0 < b[1] < high and g["panel"] is None and any(HINT in w for w in says(g["xml"])), f"{what}: the heads are on the screen ({b}) and a piece waits")
+    """(Turned on its side, the game first comes up upright, as the home screen stands, and is turned a moment later, saying anew where its heads are:
+    what counts is how it stands once it is still, so it is asked again for some seconds.)"""
+    log.take(); log.box = None; start()
+    def fits():
+        log.take(); b = log.box; g = yard()
+        return b is not None and g is not None and 0 < b[0] < wide / 2 < b[2] < wide and 0 < b[1] < high and g["panel"] is None and any(HINT in w for w in says(g["xml"]))
+    good = fits(); end = time.time() + 12
+    while not good and time.time() < end: time.sleep(.5); good = fits()
+    shot(what.replace(" ", "-")); check(good, f"{what}: the heads are on the screen ({log.box}) and a piece waits")
 sh("wm size 720x1280; wm density 320"); time.sleep(2); whole("a small phone", 720, 1280)
 sh("wm size reset; wm density reset; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(3); whole("on its side", HIGH, WIDE)
 sh("settings put system user_rotation 0"); time.sleep(3); sh("settings put system font_scale 1.3"); time.sleep(2); whole("large letters", WIDE, HIGH)
