@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A janggu lying on its side: two heads and the narrow waist between them. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M36,40 C44,48 64,48 72,40 L72,68 C64,60 44,60 36,68 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M34,34 a5,20 0 1,0 0.1,0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M74,34 a5,20 0 1,0 0.1,0 Z"/>
+</vector>
