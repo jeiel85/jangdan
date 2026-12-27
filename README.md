@@ -49,6 +49,7 @@
 ```
 
 - `tools/film.sh <seed> <부터> <까지> <간격> [몇째 마당]`, `tools/film.sh pages`: 창 없이 찍어 `build/film/sheet.jpg`로 모읍니다. 마당에 0을 주면 처음 하는 사람의 첫 판을 찍습니다. 먼저 `:desktop:path`를 빌드합니다.
+- `.\gradlew.bat :desktop:play --args="monkey <seed> <분>"`: 창 없이 아무 단추나 누르고 아무 데나 끌며 그만큼 논 뒤, 멈추거나 없는 소리를 찾거나 누를 것이 없어지면 마지막에 한 일과 함께 오류로 끝납니다.
 - `tools/play.py`: 에뮬레이터에서 처음부터 끝까지 눌러 봅니다. GitHub Actions `check`가 디버그판과 배포판을 나눠 돌립니다.
 - 그림: `art/STYLE.md`가 기준이고 `art/new/`가 원본입니다(이미지 생성 도구로 그림). `tools/art.py`가 오려 `assets/gfx`에 넣습니다. 가죽 판과 종이, 제목은 `tools/cut.py`가 셈으로 만듭니다.
 - 소리: `tools/sound.py`가 전부 합성합니다(장구·꽹과리·징·북·소고·태평소·가야금·해금 소리. 녹음이나 외부 음원 없음). 놀이 중에는 정해진 곡이 없고, 친 박자와 놀이패의 소리가 모여 곡이 됩니다.
