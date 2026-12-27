@@ -77,7 +77,7 @@ class Game(private val host: Host) : ApplicationAdapter() {
             private fun at(x: Int, y: Int): Vector3 { v.set(x.toFloat(), y.toFloat(), 0f); return ui.cam.unproject(v) }
             // (Any finger drums; one at a time presses buttons.)
             override fun touchDown(x: Int, y: Int, pointer: Int, b: Int): Boolean {
-                if (still > 0f) return true
+                host.tell("touch $x,$y"); if (still > 0f) return true
                 if (place == Place.LOGO) { if (waiting.isEmpty()) go(Place.TITLE); return true }
                 val p = at(x, y); if (button < 0 && ui.down(p.x, p.y)) { button = pointer; return true }; if (place == Place.PLAY && over == Over.NONE) { stage?.touch(p.x, if (tick > 0f) 0L else Gdx.input.currentEventTime) }; return true
             }
