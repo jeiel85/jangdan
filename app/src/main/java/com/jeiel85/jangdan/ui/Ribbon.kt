@@ -113,15 +113,15 @@ private fun strip(b: Band, from: Int, to: Int, one: Float, other: Float) = Path(
 const val NAME = 124f / 233
 private fun line(vararg p: Float) = Path().apply { moveTo(p[0], p[1]); for (i in 2 until p.size step 2) lineTo(p[i], p[i + 1]) }
 /**
- * The game's name in thick round strokes, in a space 233 wide and 124 high. The short stroke of each ㅏ is a dot, as it was in the oldest books in Hangul:
- * here it is a stroke of the drum, the red one of the left head and the blue one of the right.
+ * The game's name in thick round strokes, in a space 233 wide and 124 high. The short stroke of each ㅏ ends in a coloured head, like the drum's stick:
+ * the red one is for the left head of the drum and the blue one for the right.
  */
 private val LETTERS = listOf(
-    line(12f, 15f, 65f, 15f), line(39f, 16f, 32f, 38f, 10f, 57f), line(35f, 33f, 47f, 48f, 67f, 57f), line(82f, 10f, 82f, 63f),
-    line(181f, 15f, 135f, 15f, 135f, 51f, 183f, 51f), line(199f, 10f, 199f, 65f), line(136f, 76f, 136f, 106f, 212f, 106f),
+    line(12f, 15f, 65f, 15f), line(39f, 16f, 32f, 38f, 10f, 57f), line(35f, 33f, 47f, 48f, 67f, 57f), line(82f, 10f, 82f, 63f), line(82f, 35f, 104f, 35f),
+    line(179f, 15f, 135f, 15f, 135f, 51f, 181f, 51f), line(196f, 10f, 196f, 65f), line(196f, 35f, 218f, 35f), line(136f, 76f, 136f, 106f, 212f, 106f),
 )
 private val RING = Offset(49f, 91f)
-private val DOTS = listOf(Offset(103f, 35f) to RED, Offset(220f, 35f) to BLUE)
+private val DOTS = listOf(Offset(107f, 35f) to RED, Offset(221.5f, 35f) to BLUE)
 
 /** Writes the name `wide` wide with its upper left corner at a place: warm cream letters that stand out a little from the night, with a dark edge all round so that the white ribbon does not run into them. */
 fun DrawScope.name(at: Offset, wide: Float) {
@@ -130,7 +130,7 @@ fun DrawScope.name(at: Offset, wide: Float) {
         val s = Stroke((19.5f + more) * u, cap = StrokeCap.Round, join = StrokeJoin.Round); val m = Matrix().apply { scale(u, u) }
         for (l in LETTERS) drawPath(Path().apply { addPath(l); transform(m) }, colour ?: CREAM, style = s)
         drawCircle(colour ?: CREAM, 20.5f * u, RING * u, style = s)
-        for ((p, c) in DOTS) drawCircle(colour ?: c, (11.5f + more / 2) * u, p * u)
+        for ((p, c) in DOTS) drawCircle(colour ?: c, (10.8f + more / 2) * u, p * u)
     }
     all(0f, 10f, EDGE); all(6f, 10f, EDGE); all(5f, 0f, Color(0xFFB9743A)); all(0f, 0f, null)
     // (A little light on the two dots, as on the discs that come down in the game.)
