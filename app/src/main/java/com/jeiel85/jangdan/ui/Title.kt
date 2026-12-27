@@ -33,7 +33,11 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -197,13 +201,16 @@ private fun Rhythms(best: Record, chosen: Int, high: Dp, live: Boolean, choose: 
     for ((i, r) in JANGDAN.withIndex()) {
         val on = i == chosen; val most = best.most[i]; val density = LocalDensity.current
         BoxWithConstraints(
-            Modifier.weight(1f).fillMaxHeight().clip(CircleShape).selectable(on, enabled = live, role = Role.RadioButton) { choose(i) }
-                .semantics { contentDescription = "${r.name}. ${words(r.plain, r.split)}. ${if (most > 0) "최고 ${most}점" else "기록 없음"}" },
+            // (One thing for a screen reader, with nothing inside: otherwise its name and whether it is chosen are told of two.)
+            Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clearAndSetSemantics {
+                contentDescription = "${r.name}. ${words(r.plain, r.split)}. ${if (most > 0) "최고 ${most}점" else "기록 없음"}"
+                role = Role.RadioButton; selected = on; if (live) onClick { choose(i); true } else disabled()
+            }.selectable(on, enabled = live, role = Role.RadioButton) { choose(i) },
             contentAlignment = Alignment.Center,
         ) {
             // (No larger than its place, however large the letters of the system are set.)
             val large = with(density) { minOf(16.sp.toDp() * (high / 52.dp).coerceAtLeast(1f), maxWidth * .218f, high * .34f) }; val small = with(density) { minOf(12.sp.toDp() * (high / 52.dp).coerceAtLeast(1f), high * .25f) }
-            Column(Modifier.fillMaxWidth().fillMaxHeight().padding(vertical = 5.dp).clip(CircleShape).background(if (on) CREAM else Color.Transparent).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Column(Modifier.fillMaxWidth().fillMaxHeight().padding(vertical = 5.dp).clip(CircleShape).background(if (on) CREAM else Color.Transparent), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Word(r.name, large, FontWeight.Black, if (on) INK else CREAM)
                 if (any) Word(if (most > 0) "${most}점" else "-", small, FontWeight.SemiBold, if (on) INK.copy(alpha = .8f) else CREAM.copy(alpha = .8f))
             }
