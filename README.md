@@ -1,8 +1,8 @@
-# 장단 (가칭)
+# 장단
 
 장구를 장단에 맞춰 치는 리듬 놀이입니다. 화면 왼쪽을 누르면 쿵(북편), 오른쪽을 누르면 덕(채편), 양쪽을 함께 누르면 덩입니다.
 
-- 이름은 가칭이고, 이름과 패키지는 Play용으로 아직 확정하지 않았습니다. Play에 올리지 않았습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
+- 이름과 패키지는 2026-12-27에 정했습니다. Google Play에는 아직 올리지 않았습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
 - 패키지: `com.jeiel85.jangdan` (디버그는 `.debug`)
 
 ![화면](docs/screens.jpg)

@@ -1,20 +1,17 @@
 # Play 출시
 
-**아직 올리지 않았습니다.** 이름과 패키지도 Play용으로 확정하지 않았습니다(이름은 가칭). 아래는 올리게 될 때 쓸 값입니다.
+채널은 Google Play 하나입니다. GitHub에는 소스만 있고 APK를 내지 않으며, 앱 내부 자동 업데이트 코드도 없어 flavor를 나누지 않았습니다. GitHub 등 다른 채널에도 내보내게 되면 그때 flavor와 키를 나눕니다.
 
-채널은 Google Play 하나로 봅니다. GitHub에는 소스만 있고 APK를 내지 않으며, 앱 내부 자동 업데이트 코드도 없어 flavor를 나누지 않았습니다. GitHub 등 다른 채널에도 내보내게 되면 그때 flavor와 키를 나눕니다.
-
-1. 이름·패키지 확정, 업로드 키 만들기와 백업(아직 없음. `app/build.gradle.kts`는 `.keystore/release-signing.properties`가 있을 때만 서명합니다)
-2. `.\gradlew.bat :app:testDebugUnitTest :app:bundleRelease`
-3. `play-publish` 스킬로 비공개 테스트(`alpha`)에 업로드
-4. 스토어 그림: `bash tools/store.sh` (게임의 화면 코드로 `store/`의 표지와 9:16 화면을 다시 그립니다)
+1. `.\gradlew.bat :app:testDebugUnitTest :app:bundleRelease` (업로드 키는 `.keystore/`에 있고 git에서 빠집니다. 백업: `G:\내 드라이브\모바일 앱 개발\장단\릴리즈 키스토어\`)
+2. `play-publish` 스킬로 비공개 테스트(`alpha`)에 업로드
+3. 스토어 그림: `bash tools/store.sh` (게임의 화면 코드로 `store/`의 표지와 9:16 화면을 다시 그립니다)
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름 / 기본 언어 | 장단(가칭) / 한국어(ko-KR) |
-| 패키지 | `com.jeiel85.jangdan` (미확정) |
+| 앱 이름 / 기본 언어 | 장단 / 한국어(ko-KR) |
+| 패키지 | `com.jeiel85.jangdan` |
 | 유형 / 카테고리 / 가격 | 게임 / 음악 / 무료 |
-| 개인정보처리방침 | `https://jeiel85.github.io/jangdan/privacy.html` (원본 `docs/privacy.html`, 앱의 설정에서도 열림. GitHub Pages를 켜야 열립니다) |
+| 개인정보처리방침 | `https://jeiel85.github.io/jangdan/privacy.html` (원본 `docs/privacy.html`, 앱의 설정에서도 열림) |
 | 광고 | 있음 |
 | 광고 ID | 사용함: 광고, 분석, 부정 행위 방지 |
 | 앱 액세스 권한 | 모든 기능을 제한 없이 이용 가능 |
@@ -25,3 +22,7 @@
 광고는 Google의 시험용 ID라 수익이 없습니다. `remove_ads` 상품은 등록하지 않아 앱에는 "아직 판매를 시작하지 않았어요"로 나옵니다.
 
 스토어 그림의 AI 애셋 선언: 아이콘과 그래픽 이미지는 AI 생성으로 표시하고, 게임 화면인 스크린샷은 표시하지 않습니다.
+
+## 출시 기록
+
+이름과 패키지를 2026-12-27에 정했고, 업로드 키를 만들어 백업했습니다. Play Console이 2026-12-27에 새 앱 만들기 주간 한도로 막아 앱은 아직 만들지 못했습니다. 재미와 완성도를 고친 뒤 올립니다.
