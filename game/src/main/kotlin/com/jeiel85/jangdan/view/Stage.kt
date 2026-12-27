@@ -28,6 +28,8 @@ import kotlin.math.sin
 class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, val run: Run, private val drum: Drum, /** How much later than it was meant a hand comes on this phone, as found out so far. */ var drift: Float = 0f) {
     /** Whether the player has played before; if not, time waits at the first goblins until they are struck. */
     var taught = false
+    /** Without the score and the like at the top: something is being chosen there. */
+    var bare = false
     /** Whether a bot plays (then nothing is found out about the phone). */
     var played = false
     /** Seconds since the round was won or the lamp went out. */
@@ -157,7 +159,7 @@ class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, va
         val beatNow = if (run.phase == Phase.PLAY) exp(-(run.now % run.beat) / 110f) else 0f; val lamp = kit.picture("lamp")
         kit.lit { kit.draw(lamp, c, pad + 1.2f, 15f, 15f, 0f, Color.WHITE, .10f + .06f * beatNow + .30f * flash + .16f * lit); if (lit > .02f) for (i in 0 until 12) { val a = time * 24f + i * 30f; kit.draw(kit.fade, c + MathUtils.cosDeg(a) * 6f, pad + 1.2f + MathUtils.sinDeg(a) * 6f, 2.6f, 12f, a + 90f, Ink.GLOW, .10f * lit) } }
         if (run.chief) chief(); stairs(); ribbon(); people(false); tiger(); pads(); goblins(); for (f in flies) fly(f); bits.draw(); people(true)
-        dark(); ui.cam.position.set(c, ui.h / 2, 0f); ui.cam.update(); b.projectionMatrix = ui.cam.combined; sayings(); hud(); bits.words(ui.px)
+        dark(); ui.cam.position.set(c, ui.h / 2, 0f); ui.cam.update(); b.projectionMatrix = ui.cam.combined; sayings(); if (!bare) hud(); bits.words(ui.px)
     }
     private fun chief() {
         chiefIn = min(1f, chiefIn + .03f); val gone = if (run.phase == Phase.REST) min(1f, done * 1.2f) else 0f; val hi = chiefUp > .15f; val p = kit.picture(if (hi) "chief1" else "chief0"); val h = 4.5f; val w = h * p.regionWidth / p.regionHeight; val y = chiefY + (1 - Interpolation.swingOut.apply(max(.001f, chiefIn))) * 5f + gone * gone * 7f + sin(time * 2f) * .06f
