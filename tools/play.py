@@ -54,6 +54,8 @@ def idle(want, wait=300):
     end = time.time() + wait
     while time.time() < end:
         if last("screen") == f"screen {want}": time.sleep(.8); return
+        # (The lamp may last to the end of a round: then somebody joins and it goes on.)
+        if last("screen") == "screen PLAY JOIN": time.sleep(1.2); press(next(n for n in places() if n.startswith("놀이패 "))); time.sleep(1)
         # (The very first run waits for the drum: it is given what it asks for.)
         if (r := run()) and r["asks"] != "NONE" and last("screen") == "screen PLAY NONE":
             for s in ("LEFT", "RIGHT"):
