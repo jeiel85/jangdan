@@ -121,4 +121,56 @@ class CoreTest {
         for (wrong in listOf("", "2;5;0;71;0;5", "1;5;0;71;0", "1;5;0;71;0;5;0", "1;x;0;71;0;5", "1;5;0;-1;0;5", "1;0;0;71;0;5", "1;5;${full[0] + 1};0;0;0", "1;5;0;0;0;${full[3] + 1}")) assertEquals(wrong, "1;0;0;0;0;0", Best(wrong).log)
         assertEquals("1;3;0;0;0;0", Best("1;3;0;0;0;0").log)
     }
+
+    @Test fun `a stopped piece is taken up again on a beat, before anything that is still to be struck`() {
+        for (which in JANGDAN.indices) {
+            val whole = Piece(which); val j = whole.jangdan; var t = 0
+            while (t < j.length) {
+                // Played finely up to a moment, stopped there and taken up again.
+                val p = Piece(which); p.steer(t); val ahead = p.notes.indices.filter { p.fate[it] == AHEAD }; val score = p.score; val lost = p.lost; val due = p.back(t)
+                assertEquals("${j.name} at $t", 0, due % j.beat); assertTrue(due >= j.round); assertTrue("$due for $t", due <= maxOf(t, j.round))
+                assertTrue("not far back", t < j.round || due > t - j.beat - NEAR - 1); assertTrue("all that is still to be struck comes after the counting", ahead.all { p.notes[it].at >= due })
+                // The counting and what is gone through a second time change nothing.
+                assertEquals(0, p.pass(due - j.round)); assertEquals(0, p.pass(due)); assertEquals(score, p.score); assertEquals(lost, p.lost)
+                // And the rest can be played to the end as if it had never been stopped.
+                p.steer(j.length); assertTrue(p.over); assertEquals(p.most, p.score); assertEquals(p.notes.size, p.longest); assertEquals(0, p.stray)
+                t += 137
+            }
+        }
+    }
+
+    @Test fun `a piece stopped in the round that is only counted starts from its beginning`() {
+        for (at in listOf(0, 1, 700, JANGDAN[0].round - 1, JANGDAN[0].round, JANGDAN[0].round + JANGDAN[0].beat - 1)) assertEquals(JANGDAN[0].round, Piece(0).back(at))
+        // (The first note, not struck yet, holds it there for as long as it can still be struck.)
+        val p = Piece(0); assertEquals(DEONG, p.notes[0].stroke); p.pass(p.notes[0].at + NEAR); assertEquals(p.jangdan.round, p.back(p.notes[0].at + NEAR))
+    }
+
+    @Test fun `of a note of both heads that was half struck when the piece was stopped, both are to be struck again`() {
+        val p = Piece(0); val at = p.notes[0].at; assertEquals(HALF, p.strike(KUNG, at - 40)); val due = p.back(at - 30); assertEquals(at, due); assertEquals(0, p.struck(0)); assertEquals(AHEAD, p.fate[0])
+        assertEquals(HALF, p.strike(KUNG, at)); assertEquals(FINE_ONE, p.strike(DEOK, at)); assertEquals(FINELY, p.fate[0]); assertEquals(0, p.stray)
+        // One that was played, or lost, is not to be struck again.
+        val q = Piece(0); q.steer(at); q.pass(q.notes[1].at + NEAR + 1); assertEquals(LOST, q.fate[1]); val again = q.back(q.notes[1].at + NEAR + 1); assertTrue(again <= q.notes[1].at + NEAR + 1 && again > at)
+        assertEquals(FINELY, q.fate[0]); assertEquals(LOST, q.fate[1]); assertEquals(1, q.lost); assertEquals(0, q.pass(again)); assertEquals(1, q.lost)
+    }
+
+    @Test fun `a piece that shows how it is done strikes every head on its very time`() {
+        for (which in JANGDAN.indices) {
+            val p = Piece(which); var t = 0; var struck = 0
+            while (!p.over) { t += 17; val heads = p.steer(t); val due = p.notes.filter { it.at in t - 16..t }; assertEquals(due.fold(0) { a, n -> a or n.stroke }, heads); struck += due.size }
+            assertEquals(p.notes.size, struck); assertEquals(p.most, p.score); assertEquals(0, p.stray); assertEquals(0, p.lost); assertEquals(0, p.steer(t + 100))
+        }
+    }
+
+    @Test fun `a full-screen ad comes only after two pieces, and not again for a while`() {
+        val b = Breaks(first = 2, apart = 150)
+        assertFalse("not when the game is opened", b.due(0)); b.finished(); assertFalse("not after the first piece", b.due(60))
+        b.finished(); assertTrue("after the second", b.due(120)); assertTrue("asking does not use it up", b.due(121))
+        b.shown(121); assertFalse(b.due(122)); b.finished(); assertFalse("not sooner than two and a half minutes after the last", b.due(270)); assertTrue(b.due(271))
+        b.shown(271); assertFalse(b.due(300)); assertTrue(b.due(500))
+        assertTrue("pieces count, not asking", Breaks(1, 0).also { it.finished() }.due(0)); assertFalse(Breaks(1, 0).due(999))
+    }
+
+    @Test fun `the record can be wiped`() {
+        val b = Best("1;5;12;71;0;5"); b.wipe(); assertEquals("1;0;0;0;0;0", b.log); assertFalse("a first piece after it beats nothing", b.note(1, 50)); assertEquals("1;1;0;50;0;0", b.log)
+    }
 }

@@ -16,11 +16,9 @@ import androidx.compose.ui.unit.IntSize
 import com.jeiel85.jangdan.core.*
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
-val NIGHT = Color(0xFF171B40)
-val DUSK = Color(0xFF3B2F5E)
-val MAT = Color(0xFFC49A62)
 val CREAM = Color(0xFFFFF4DC)
 val INK = Color(0xFF2B1D14)
 val PANEL = Color(0xFFFFF8EA)
@@ -29,7 +27,7 @@ val BLUE = Color(0xFF3F7FE0)
 val GOLD = Color(0xFFF2B63C)
 val LOSTGREY = Color(0xFF8A88A0)
 
-class Art(val janggu: ImageBitmap, val up: ImageBitmap, val down: ImageBitmap, val lantern: ImageBitmap)
+class Art(val janggu: ImageBitmap, val up: ImageBitmap, val down: ImageBitmap, val lantern: ImageBitmap, val yard: ImageBitmap)
 /** Words written on the picture, measured beforehand: the three strokes (by their number), the two cheers, and the counting in. */
 class Words(val strokes: List<TextLayoutResult>, val fine: TextLayoutResult, val near: TextLayoutResult, val count: List<TextLayoutResult>)
 
@@ -59,15 +57,21 @@ class Lay(val size: Size, val top: Float, val bottom: Float) {
 /** What moves besides the piece itself: when each head was last struck, when a note was last played and how finely (on the piece's own time), and the time a picture's shimmer goes by. */
 class Look(val struck: FloatArray, val cheerAt: Float, val cheer: Int, val time: Float)
 
-/** The night yard: moon and lanterns, the strokes coming down, the tiger, and the drum. `now` is the piece's time in milliseconds; before it has begun nothing comes down. */
-fun DrawScope.yard(art: Art, words: Words, p: Piece, now: Float, began: Boolean, look: Look, top: Float, bottom: Float) {
+/**
+ * The night yard: moon and lanterns, the strokes coming down, the tiger, and the drum. `now` is the piece's time in milliseconds; before it has begun (`off`, and its time come) nothing comes down.
+ * `due` is the time from which it is played, or played again after a stop: in the round before it the beat is counted, and what was to be struck before that time is not shown any more.
+ */
+fun DrawScope.yard(art: Art, words: Words, p: Piece, now: Float, off: Boolean, look: Look, top: Float, bottom: Float, due: Int = p.jangdan.round) {
+    val began = off && now >= 0f
     val lay = Lay(size, top, bottom); val j = p.jangdan; val u = lay.wide / 100f
-    drawRect(Brush.verticalGradient(listOf(NIGHT, DUSK)))
-    // Stars, a moon, and the straw mat the drum stands on.
+    // The same night as on the title: its sky, stars, a moon, and the wall with its lights behind the drum, which stands on the ground before it.
+    val matTop = lay.drumTop + lay.drumHigh * .74f; sky(0f, matTop)
     for (n in 0 until 60) drawCircle(CREAM.copy(alpha = .25f + .5f * chance(n, 3) * (.6f + .4f * sin(look.time * (1f + chance(n, 4)) + n))), u * (.25f + chance(n, 5) * .35f), Offset(size.width * chance(n, 1), lay.drumTop * chance(n, 2)))
     drawCircle(Color(0x22FFF2C4), u * 15f, Offset(lay.mid + lay.wide * .3f, lay.from + u * 12f)); drawCircle(Color(0xFFFFF0C2), u * 9f, Offset(lay.mid + lay.wide * .3f, lay.from + u * 12f))
-    val matTop = lay.drumTop + lay.drumHigh * .72f
-    drawRect(MAT, Offset(0f, matTop), Size(size.width, size.height - matTop)); for (n in 0..7) drawLine(Color(0x22000000), Offset(0f, matTop + (size.height - matTop) * n / 8f), Offset(size.width, matTop + (size.height - matTop) * n / 8f), u * .4f)
+    // (Its picture is laid so that the ground begins at the foot of the wall there. It is dimmed: what is to be seen are the strokes.)
+    val dot = u * .14f; val wall = (matTop - 622 * dot).roundToInt(); walls(art.yard, lay.mid.roundToInt(), lay.mid.roundToInt(), wall, dot)
+    if (wall + art.yard.height * dot < size.height) drawRect(GROUND, Offset(0f, wall + art.yard.height * dot - 1f), Size(size.width, size.height - wall - art.yard.height * dot + 1f))
+    drawRect(Brush.verticalGradient(0f to Color(0x0010104F), .3f to Color(0x9910104F), 1f to Color(0x8010104F), startY = matTop - 260 * dot, endY = matTop + 128 * dot), Offset(0f, matTop - 260 * dot))
 
     fun put(img: ImageBitmap, mid: Offset, wide: Float) { val high = wide * img.height / img.width; drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset((mid.x - wide / 2).toInt(), (mid.y - high / 2).toInt()), IntSize(wide.toInt(), high.toInt())) }
     fun write(t: TextLayoutResult, mid: Offset, colour: Color, alpha: Float = 1f) = drawText(t, colour, Offset(mid.x - t.size.width / 2f, mid.y - t.size.height / 2f), alpha)
@@ -88,6 +92,12 @@ fun DrawScope.yard(art: Art, words: Words, p: Piece, now: Float, began: Boolean,
         drawLine(Brush.verticalGradient(listOf(tint.copy(alpha = 0f), tint.copy(alpha = .2f)), lay.from, lay.due), Offset(x, lay.from), Offset(x, lay.due), lay.r * 2.1f)
     }
 
+    // A stroke on its way: whether it is still to be seen, how far off it is, and (let go by) how much of it is left.
+    fun shown(i: Int): Boolean { val away = p.notes[i].at - now; return p.notes[i].at >= due && away >= -420f && away <= FALL && p.fate[i] != FINELY && p.fate[i] != NEARLY }
+    fun left(i: Int) = if (p.fate[i] == LOST) (1f + (p.notes[i].at - now) / 420f).coerceIn(0f, 1f) * .7f else 1f
+    // The bar that joins the two of a 덩 goes down behind the tiger and the drum: nothing lies over its face.
+    if (began) for (i in p.notes.indices) if (p.notes[i].stroke == DEONG && shown(i)) lay.y(p.notes[i].at - now).let { y -> drawLine((if (p.fate[i] == LOST) LOSTGREY else GOLD).copy(alpha = left(i) * .8f), Offset(lay.x(KUNG), y), Offset(lay.x(DEOK), y), lay.r * .5f, StrokeCap.Round) }
+
     // The tiger behind the drum: arms up for a moment after a note is played, and it bobs with the beat while the piece goes.
     val happy = began && look.cheer != 0 && now - look.cheerAt in 0f..260f; val bob = if (began && !p.over) abs(sin(into * 3.1416f)) * u * 1.6f else 0f
     val tiger = if (happy) art.up else art.down; val high = lay.wide * .43f; val tw = high * tiger.width / tiger.height
@@ -102,10 +112,8 @@ fun DrawScope.yard(art: Art, words: Words, p: Piece, now: Float, began: Boolean,
 
     // The strokes on their way: a round one for one head, two joined by a bar for both. One that was let go by turns grey and falls past.
     if (began) for ((i, n) in p.notes.withIndex()) {
-        val away = n.at - now; if (away > FALL) break
-        if (away < -420f || p.fate[i] == FINELY || p.fate[i] == NEARLY) continue
-        val y = lay.y(away); val lost = p.fate[i] == LOST; val alpha = if (lost) (1f + away / 420f).coerceIn(0f, 1f) * .7f else 1f
-        if (n.stroke == DEONG) drawLine((if (lost) LOSTGREY else GOLD).copy(alpha = alpha * .8f), Offset(lay.x(KUNG), y), Offset(lay.x(DEOK), y), lay.r * .5f, StrokeCap.Round)
+        if (!shown(i)) continue
+        val y = lay.y(n.at - now); val lost = p.fate[i] == LOST; val alpha = left(i)
         for (side in listOf(KUNG, DEOK)) if (n.stroke and side != 0 && p.struck(i) and side == 0) {
             val at = Offset(lay.x(side), y); val colour = if (lost) LOSTGREY else if (n.stroke == DEONG) GOLD else if (side == KUNG) RED else BLUE
             drawCircle(Color(0x55000000), lay.r, at + Offset(0f, u * .8f), alpha = alpha); drawCircle(colour, lay.r, at, alpha = alpha); drawCircle(CREAM, lay.r, at, alpha = alpha * .9f, style = Stroke(u * .7f))
@@ -116,7 +124,7 @@ fun DrawScope.yard(art: Art, words: Words, p: Piece, now: Float, began: Boolean,
     // The cheer for a note just played, and the counting in before the first.
     val since = now - look.cheerAt
     if (began && look.cheer != 0 && since in 0f..520f) write(if (look.cheer == FINE_ONE) words.fine else words.near, Offset(lay.mid, lay.from + (lay.due - lay.from) * .2f - since / 520f * u * 4f), if (look.cheer == FINE_ONE) GOLD else CREAM, 1f - (since / 520f) * (since / 520f))
-    if (began && now < j.round && !p.over) write(words.count[(now / j.beat).toInt().coerceIn(0, j.beats - 1)], Offset(lay.mid, lay.from + (lay.due - lay.from) * .2f), CREAM, 1f - into * .7f)
+    if (began && now < due && !p.over) write(words.count[((now - (due - j.round)) / j.beat).toInt().coerceIn(0, j.beats - 1)], Offset(lay.mid, lay.from + (lay.due - lay.from) * .2f), CREAM, 1f - into * .7f)
 }
 
 /** How much of the piece is played: a line that fills. */

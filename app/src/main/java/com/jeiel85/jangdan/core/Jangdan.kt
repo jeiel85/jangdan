@@ -2,6 +2,7 @@ package com.jeiel85.jangdan.core
 
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 /** The strokes of a janggu: the left head with the palm, the right head with the stick, and both at once. */
 const val KUNG = 1
@@ -65,7 +66,7 @@ const val STRAY = 8
 const val LOST_ONE = 16
 const val OVER = 32
 
-/** A piece being played. Time is given from outside, in milliseconds from its start, and never goes back. */
+/** A piece being played. Time is given from outside, in milliseconds from its start. It only goes forward, but for one thing: a piece that was stopped is taken up again a little earlier (see `back`). */
 class Piece(val which: Int) {
     val jangdan = JANGDAN[which]
     val notes = chart(jangdan)
@@ -119,6 +120,25 @@ class Piece(val which: Int) {
         if (at >= jangdan.length) { over = true; did = did or OVER }
         return did
     }
+
+    /**
+     * The piece was stopped at a time and is taken up again. Says from when it is played again: the last beat before that time, or before the next note still to be played if that comes sooner
+     * (never within the round that is only counted). Before it a round of beats is to be counted, so that nothing has to be struck at once.
+     * What was judged stays judged; of a note of both heads that had only one struck when it was stopped, both are to be struck again.
+     */
+    fun back(at: Int): Int {
+        var next = at
+        for (i in notes.lastIndex downTo first) if (fate[i] == AHEAD) { got[i] = 0; off[i] = 0; next = min(next, notes[i].at) }
+        return max(jangdan.round, next / jangdan.beat * jangdan.beat)
+    }
+
+    /** Plays by itself, for showing how it is done: every head of a note whose time has come is struck on that very time. Says which heads were. */
+    fun steer(at: Int): Int {
+        var heads = 0
+        for (n in notes) { if (n.at > at) break; if (n.at <= steered) continue; for (side in listOf(KUNG, DEOK)) if (n.stroke and side != 0) { strike(side, n.at); heads = heads or side } }
+        steered = max(steered, at); pass(at); return heads
+    }
+    private var steered = -1
 }
 
 /** What is remembered: pieces played to the end, and the best score of each rhythm. */
@@ -135,6 +155,8 @@ class Best(saved: String = "") {
 
     /** Writes a finished piece down. Says whether it beat a best score that was there. */
     fun note(which: Int, score: Int): Boolean { val beat = most[which] > 0 && score > most[which]; plays++; most[which] = max(most[which], score); return beat }
+    /** Forgets all of it. */
+    fun wipe() { plays = 0; most.fill(0) }
 
     val log get() = "1;$plays;" + most.joinToString(";")
 }
