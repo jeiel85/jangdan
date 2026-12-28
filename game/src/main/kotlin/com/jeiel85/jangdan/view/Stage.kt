@@ -133,12 +133,12 @@ class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, va
             is Event.By -> feel.sound("purr", .5f)
             is Event.Scratch -> { gloom = 1f; shake = .6f; feel.sound("meow", .8f); feel.knock(40, .5f); val k = if (e.n.side == Side.LEFT) 0 else 1; judged[k] = "야옹!"; judgedAgo[k] = 0f; row = run.row; caption("cat2", "고양이는 치지 말고 보내 줘요") }
             is Event.Tap -> { shake = max(shake, .22f); flash = min(.8f, flash + .10f); feel.knock(8, .3f); if (e.count % 3 == 0) feel.sound("croak", .4f, .8f + min(.8f, e.count * .02f)); bits.splinters(c + MathUtils.random(-1f, 1f), pad + 5.1f, 2, 6f, Ink.GOLD, .7f) }
-            is Event.Rolled -> if (e.count > 0) { feel.sound("burst", .9f); shake = 1f; flash = 1f; bits.dust(c, pad + 5.1f, 14, 8f, Ink.GREEN, 1.6f); bits.coins(c, pad + 5.1f, min(16, 3 + e.count / 2)); bits.word("%,d".format(e.gain), c, pad + 8.1f, 1f, Ink.PAPER, 1.3f); cheer = 1f }
+            is Event.Rolled -> if (e.count > 0) { feel.sound("burst", .9f); shake = 1f; flash = 1f; bits.dust(c, pad + 5.1f, 14, 8f, Ink.GREEN, 1.6f); bits.coins(c, pad + 5.1f, min(16, 3 + e.count / 2)); bits.word(commas(e.gain), c, pad + 8.1f, 1f, Ink.PAPER, 1.3f); cheer = 1f }
             is Event.Row -> { shout = arrayOf("얼쑤!", "좋다!", "잘한다!", "지화자!")[(e.row / 10 - 1) % 4]; shoutAgo = 0f; cheer = 1f; feel.sound("row", .6f, 1f + min(6, e.row / 10) * .03f); bits.strips(c, pad + 3f, 8, 2f, 9f) }
             is Event.Full -> { feel.sound("full", .8f); shout = "신명이 찼어요!"; shoutAgo = 0f }
             is Event.Fever -> { feel.sound("fever", 1f); shout = "신명!"; shoutAgo = 0f; flash = 1f; shake = .8f; cheer = 1f; feel.knock(120, .8f); bits.strips(c, pad + 4f, 26, 4f, 13f); caption("fever", "신명이 나면 어느 쪽을 쳐도 맞아요", 3f) }
             is Event.Calm -> Unit
-            is Event.Cleared -> { feel.sound("won", .9f); pose = 4; poseFor = 9f; cheer = 1f; flash = 1f; bits.strips(c, pad + 2f, 34, 4f, 14f); bits.word(if (e.clean) "하나도 안 놓쳤어요!" else "잘 놀았다!", c, pad + 6f, .92f, Ink.PAPER, 1.8f); bits.word("+%,d".format(e.gain), c, pad + 4.9f, .7f, Ink.PAPER, 1.8f); if (run.chief) feel.sound("thump", 1f, .7f) }
+            is Event.Cleared -> { feel.sound("won", .9f); pose = 4; poseFor = 9f; cheer = 1f; flash = 1f; bits.strips(c, pad + 2f, 34, 4f, 14f); bits.word(if (e.clean) "하나도 안 놓쳤어요!" else "잘 놀았다!", c, pad + 6f, .92f, Ink.PAPER, 1.8f); bits.word("+" + commas(e.gain), c, pad + 4.9f, .7f, Ink.PAPER, 1.8f); if (run.chief) feel.sound("thump", 1f, .7f) }
             is Event.Lost -> { feel.sound("lost", 1f); pose = 5; poseFor = 99f; feel.knock(300, .8f); gloom = 1f }
         }
         run.events.clear()
@@ -235,7 +235,7 @@ class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, va
         val y = ui.high - .72f; val low = run.light < .3f; val beatNow = if (low) .5f + .5f * sin(time * 10f) else 1f
         kit.lit { kit.draw(kit.picture("lamp"), .82f, y, 2.6f * (.5f + run.light * .6f), 2.6f * (.5f + run.light * .6f), 0f, Color.WHITE, .75f * light) }; ui.fit("gear0", .82f, y, .98f, .98f, turn = if (low) sin(time * 22f) * 6f else 0f)
         val w = 3.1f; val x = 1.5f; kit.plate(x, y - .2f, w, .4f, .2f, Ink.NIGHT, .8f); if (light > .02f) kit.plate(x + .06f, y - .14f, max(.28f, (w - .12f) * light), .28f, .14f, if (low) Ink.RED else Ink.GOLD, beatNow)
-        ui.title("%,d".format(run.score), ui.w - 1.75f, y, .74f, Ink.PAPER, Align.right, shade = Ink.NIGHT, within = 3.2f)
+        ui.title(commas(run.score), ui.w - 1.75f, y, .74f, Ink.PAPER, Align.right, shade = Ink.NIGHT, within = 3.2f)
         // The string of lanterns: high spirits.
         val n = 9; val y1 = ui.high - 1.55f; val part = if (run.fever) (run.feverUntil - run.now) / (run.feverUntil - run.feverFrom) else run.spirit; val lantern = kit.picture("lantern");
         fun sag(u: Float) = y1 - .42f * 4 * u * (1 - u)
