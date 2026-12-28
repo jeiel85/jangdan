@@ -29,7 +29,7 @@ sealed class Event {
 
 /** A performance: round after round, as long as the lantern burns. Time (`now`) is in milliseconds since the round began. */
 class Run(private val seed: Int, private val gear: IntArray = IntArray(Gear.entries.size), drum: Drum = Drum.PAULOWNIA, val tricks: IntArray = IntArray(Trick.entries.size), /** Somebody who never played: the first round begins with one thing at a time, and mistakes cost half. */ private val first: Boolean = false) {
-    private val dice = Random(seed + 1)
+    private var dice = Random(seed + 1)
     var phase = Phase.PLAY; private set
     var round = 1; private set
     var notes = emptyList<Note>(); private set
@@ -46,6 +46,8 @@ class Run(private val seed: Int, private val gear: IntArray = IntArray(Gear.entr
     var greats = 0; private set
     var hits = 0; private set
     private var spared = 0; private var slips = 0; private var told = false
+    /** How many of the masked dancers there were when this round was written. */
+    private var masks = 0
     val events = ArrayList<Event>()
     /** How much later than they happen touches are told, beyond the usual (a phone whose sound comes late). */
     var slack = 0f
@@ -67,7 +69,7 @@ class Run(private val seed: Int, private val gear: IntArray = IntArray(Gear.entr
     /** The wild drumming that goes on now, if any. */
     val roll get() = notes.firstOrNull { it.sort == Sort.ROLL && it.mark == Mark.NONE && now > it.at - 150f }
 
-    private fun open() { notes = Rules.write(round, seed, 1 + .8f * this[Trick.MASK], first); now = 0f; feverFrom = -1f; feverUntil = -1f; spared = this[Trick.BEONA]; slips = 0; told = spirit >= 1f }
+    private fun open() { masks = this[Trick.MASK]; notes = Rules.write(round, seed, 1 + .8f * masks, first); now = 0f; feverFrom = -1f; feverUntil = -1f; spared = this[Trick.BEONA]; slips = 0; told = spirit >= 1f }
 
     fun step(ms: Float) {
         if (phase != Phase.PLAY) return; val was = fever; now += ms
@@ -109,6 +111,10 @@ class Run(private val seed: Int, private val gear: IntArray = IntArray(Gear.entr
     private fun slip(n: Note) { slips++; row = if (this[Trick.EOREUM] > 0) row / 2 else 0; light -= Rules.loss(round) * (if (first && round == 1) .5f else 1f) * (if (n.side == Side.BOTH) 1.15f else 1f) * (1 - .07f * gear[Gear.OIL.ordinal]); if (light <= 0f) over() }
     private fun over() { light = 0f; phase = Phase.LOST; events += Event.Lost }
 
+    /** The run as it stands, as one line: what is left of it when the system closes the game. The beats are not in it, only which of them are over: the same round can be written again. */
+    val line: String get() = (listOf(1, seed, phase.ordinal, round, row, bestRow, score, coins, greats, hits, spared, slips, if (told) 1 else 0, if (first) 1 else 0, masks) + listOf(now, light, spirit, feverFrom, feverUntil) + listOf(gear, tricks).map { it.joinToString(",") } +
+        notes.filter { it.mark != Mark.NONE || it.taps > 0 }.joinToString("/") { "${it.id},${it.mark.ordinal},${it.taps},${it.gone}" }).joinToString(";")
+
     /** Three who could still join. */
     fun offers(): List<Trick> = Trick.entries.filter { this[it] < it.most }.shuffled(dice).take(3)
     fun add(t: Trick) { if (this[t] < t.most) tricks[t.ordinal]++ }
@@ -119,4 +125,22 @@ class Run(private val seed: Int, private val gear: IntArray = IntArray(Gear.entr
     fun revive() { if (phase != Phase.LOST) return; phase = Phase.PLAY; light = .65f; back() }
     /** Begins at a later round (for pictures and tests). */
     fun skip(to: Int) { round = to; light = 1f; open() }
+
+    companion object {
+        /** The run that wrote this line; null where the line makes no sense. */
+        fun read(line: String): Run? {
+            val p = line.split(";"); if (p.size != 23 || p[0] != "1") return null
+            fun numbers(l: List<String>): List<Int>? { return l.map { it.toIntOrNull() ?: return null } }
+            val n = numbers(p.subList(1, 15)) ?: return null; val f = p.subList(15, 20).map { it.toFloatOrNull()?.takeIf { v -> v.isFinite() } ?: return null }; val phase = Phase.entries.getOrNull(n[1]) ?: return null
+            val gear = numbers(p[20].split(",")) ?: return null; val tricks = numbers(p[21].split(",")) ?: return null
+            if (gear.size != Gear.entries.size || Gear.entries.any { gear[it.ordinal] !in 0..it.most } || tricks.size != Trick.entries.size || Trick.entries.any { tricks[it.ordinal] !in 0..it.most + 1 }) return null
+            if (n[2] !in 1..500 || n.drop(3).any { it < 0 } || n[11] > 1 || n[12] > 1 || n[13] > Trick.MASK.most + 1 || f[0] !in 0f..Rules.end(n[2]) + 1000f || f[1] !in 0f..1f || (f[1] == 0f) != (phase == Phase.LOST) || f[2] !in 0f..1f || (phase == Phase.REST) != (f[0] >= Rules.end(n[2]))) return null
+            // (Dice of its own from here on, the same every time this line is read.)
+            val r = Run(n[0], gear.toIntArray(), Drum.PAULOWNIA, IntArray(Trick.entries.size), n[12] == 1); r.dice = Random(line.hashCode()); r.round = n[2]; tricks.forEachIndexed { i, v -> r.tricks[i] = v }; r.masks = n[13]
+            r.notes = Rules.write(r.round, r.seed, 1 + .8f * r.masks, r.first); val by = r.notes.associateBy { it.id }
+            if (p[22].isNotEmpty()) for (t in p[22].split("/")) { val w = t.split(","); if (w.size != 4) return null; val i = numbers(w.subList(0, 3)) ?: return null; val note = by[i[0]] ?: return null; note.mark = Mark.entries.getOrNull(i[1]) ?: return null; note.taps = i[2].takeIf { it in 0..999 } ?: return null; note.gone = w[3].toFloatOrNull()?.takeIf { it.isFinite() } ?: return null }
+            r.phase = phase; r.row = n[3]; r.bestRow = n[4]; r.score = n[5]; r.coins = n[6]; r.greats = n[7]; r.hits = n[8]; r.spared = n[9]; r.slips = n[10]; r.told = n[11] == 1
+            r.now = f[0]; r.light = f[1]; r.spirit = f[2]; r.feverFrom = f[3]; r.feverUntil = f[4]; r.events.clear(); return r
+        }
+    }
 }

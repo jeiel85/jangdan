@@ -14,4 +14,27 @@ class SaveTest {
     @Test fun `wiping forgets all`() { val s = Save(full); s.wipe(); assertEquals(Save().line, s.line) }
     @Test fun `gear and drum count in a run`() { val g = IntArray(Gear.entries.size); g[Gear.GUIDE.ordinal] = 2; g[Gear.BELL.ordinal] = 1; val r = Run(5, g, Drum.CLAY); assertEquals(3, r.tricks.sum()); assertTrue(r[Trick.SOGO] >= 1); assertEquals(.22f, r.spirit, 0f); assertTrue(r.events.isEmpty()) }
     @Test fun `ads leave room between them`() { val b = Breaks(2, 1000); assertFalse(b.due(5000)); b.finished(); assertFalse(b.due(5000)); b.finished(); assertTrue(b.due(5000)); b.shown(5000); b.finished(); b.finished(); assertFalse(b.due(5500)); assertTrue(b.due(6001)) }
+
+    @Test fun `a run goes on just as it stood`() {
+        var rests = 0; var lost = 0; var fevers = 0; var rolls = 0
+        for (seed in 1..9) {
+            val r = Run(seed, IntArray(Gear.entries.size) { minOf(seed % 3, Gear.entries[it].most) }, Drum.entries[seed % Drum.entries.size], first = seed % 2 == 0); val who = Player(if (seed % 3 == 0) Bot.CASUAL else Bot.SKILLED, seed); var n = 0
+            fun Run.beats() = notes.map { listOf(it.id, it.at, it.side, it.sort, it.pitch, it.bar, it.until, it.call, it.mark, it.taps) }
+            fun same(): Run {
+                val q = Run.read(r.line)!!; assertEquals(r.line, q.line); assertEquals(r.beats(), q.beats()); assertEquals(r.phase, q.phase); assertEquals(r.fever, q.fever); assertEquals(r.times, q.times); assertEquals(r.good, q.good, 0f); assertEquals(r.great, q.great, 0f); for (t in Trick.entries) assertEquals(r[t], q[t])
+                assertEquals("the same dice every time", q.offers(), Run.read(r.line)!!.offers()); return Run.read(r.line)!!
+            }
+            while (!r.lost && r.round < 9 && n++ < 60_000) {
+                if (r.phase == Phase.REST) { rests++; same(); r.offers().firstOrNull()?.let(r::add); val q = same(); r.next(); q.next(); assertEquals(r.line, q.line); assertEquals(r.beats(), q.beats()) }
+                who.step(r, 8f); r.step(8f); r.events.clear(); if (n % 97 == 0) { if (r.fever) fevers++; if (r.notes.any { it.taps > 0 && it.mark == Mark.NONE }) rolls++; same() }
+            }
+            if (r.lost) { lost++; val q = same(); q.revive(); assertEquals(Phase.PLAY, q.phase); assertEquals(.65f, q.light, 0f) }
+        }
+        assertTrue("rests $rests", rests > 20); assertTrue("lost $lost", lost > 2); assertTrue("fevers $fevers", fevers > 5); assertTrue("rolls $rolls", rolls > 1)
+    }
+    @Test fun `a line of a run that makes no sense is not believed`() {
+        val good = Run(7).also { repeat(900) { _ -> it.step(8f) } }.line; assertNotNull(Run.read(good)); val p = good.split(";"); assertTrue(p[22], p[22].isNotEmpty())
+        fun with(i: Int, v: String) = p.toMutableList().also { it[i] = v }.joinToString(";")
+        for (bad in listOf("", "x", "$good;1", with(0, "2"), with(2, "9"), with(2, "1"), with(2, "2"), with(3, "0"), with(4, "-1"), with(12, "2"), with(14, "99"), with(15, "NaN"), with(15, "-1"), with(15, "999999"), with(16, "0"), with(16, "1.5"), with(17, "2"), with(20, "0"), with(20, p[20].replaceFirst("0", "99")), with(21, p[21] + ",0"), with(22, "9999,1,0,0"), with(22, "1,99,0,0"), with(22, "1,1"))) assertNull(bad, Run.read(bad))
+    }
 }
