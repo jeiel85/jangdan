@@ -3,4 +3,5 @@ First closed test.
 - After every round somebody joins the band (12 in all)
 - 4 rhythms, 4 places, and a goblin chief every fourth round
 - 5 tools and 6 drums
+- 30 goals, three at a time, each paid at once
 - Watch an ad to light the lamp again and play on

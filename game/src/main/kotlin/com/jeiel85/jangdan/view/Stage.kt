@@ -123,6 +123,8 @@ class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, va
         }
     }
 
+    /** Whoever else wants to know what happens (the goals). */
+    var seen: (Event) -> Unit = {}
     private fun hear() {
         for (e in run.events) when (e) {
             is Event.Drum -> beat(e.side)
@@ -141,7 +143,7 @@ class Stage(private val kit: Kit, private val ui: Ui, private val feel: Feel, va
             is Event.Cleared -> { feel.sound("won", .9f); pose = 4; poseFor = 9f; cheer = 1f; flash = 1f; bits.strips(c, pad + 2f, 34, 4f, 14f); bits.word(if (e.clean) "하나도 안 놓쳤어요!" else "잘 놀았다!", c, pad + 6f, .92f, Ink.PAPER, 1.8f); bits.word("+" + commas(e.gain), c, pad + 4.9f, .7f, Ink.PAPER, 1.8f); if (run.chief) feel.sound("thump", 1f, .7f) }
             is Event.Lost -> { feel.sound("lost", 1f); pose = 5; poseFor = 99f; feel.knock(300, .8f); gloom = 1f }
         }
-        run.events.clear()
+        run.events.forEach { seen(it) }; run.events.clear()
     }
 
     // ---- What is seen
