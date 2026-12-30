@@ -1,8 +1,16 @@
-# 장단
+<img src="docs/icon.webp" width="112" align="right" alt="장단 아이콘">
+
+# 장단 — 장구 리듬 게임
 
 그림자극 속 호랑이가 장구를 쳐서 도깨비를 날려 보내는 리듬 게임. 도깨비가 북에 내려앉는 박자에 왼쪽·오른쪽·양손으로 칩니다. 마당이 끝날 때마다 놀이패가 한 명씩 들어와 반주가 두꺼워집니다.
 
-- 패키지: `com.jeiel85.jangdan` (디버그는 `.debug`). Google Play에 아직 앱이 없습니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
+**[소개 페이지](https://jeiel85.github.io/jangdan/)** · [개인정보처리방침](https://jeiel85.github.io/jangdan/privacy.html)
+
+| 영어 이름 | 장르 | 기기 | 기술 | 상태 |
+|---|---|---|---|---|
+| Jangdan | 장구 리듬 게임 | Android 8.0 이상 | Kotlin · libGDX | Google Play 비공개 테스트 제출 |
+
+- 패키지: `com.jeiel85.jangdan` (디버그는 `.debug`). Google Play 비공개 테스트에 올립니다([docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md)). GitHub에는 소스만 있고 APK는 내지 않습니다.
 - 0.2.1까지는 네 장단을 한 곡씩 치는 놀이였습니다. 0.3.0에서 규칙·그림·소리·엔진을 모두 새로 만들었습니다([docs/DECISIONS.md](docs/DECISIONS.md)).
 
 ![화면](docs/screens.jpg)

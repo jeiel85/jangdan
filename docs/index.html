@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장단 · 장구 리듬 게임</title>
+<meta name="description" content="그림자극 속 호랑이가 장구를 쳐서 도깨비를 날려 보내는 리듬 게임. 왼쪽·오른쪽·양손으로 박자를 칩니다">
+<link rel="canonical" href="https://jeiel85.github.io/jangdan/">
+<link rel="icon" href="icon.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="장단 · 장구 리듬 게임">
+<meta property="og:description" content="그림자극 속 호랑이가 장구를 쳐서 도깨비를 날려 보내는 리듬 게임. 왼쪽·오른쪽·양손으로 박자를 칩니다">
+<meta property="og:url" content="https://jeiel85.github.io/jangdan/">
+<meta property="og:image" content="https://jeiel85.github.io/jangdan/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e97c05">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--key:#e97c05;--on:#201100;--bg:#fbecdb;--ink:#271c12;--soft:#62564a;--card:#f3bd81}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","Pretendard Variable","Malgun Gothic",sans-serif;font-weight:400;line-height:1.1;margin:0}
+header,section,footer{padding:clamp(36px,6vw,80px) max(6vw,20px)}
+header>div,section>div,footer>div{max-width:1120px;margin:auto}
+header{background:var(--key);color:var(--on)}
+header>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center}
+h1{font-size:clamp(44px,8vw,92px)}
+.en{margin:10px 0 24px;font-size:18px;opacity:.85}
+.lead{font-size:clamp(17px,1.7vw,20px);max-width:34em;margin:0 0 28px}
+.art{display:block;width:min(100%,440px);height:auto;margin:auto;border-radius:22%;}
+nav a{display:inline-block;padding:12px 22px;margin:0 8px 8px 0;border:2px solid var(--on);border-radius:999px;color:var(--on);text-decoration:none;font-weight:700}
+nav .go{background:var(--on);color:var(--key)}
+a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.note{font-size:15px;margin:10px 0 0}.note a{color:inherit}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:28px}
+.shots{padding-block:clamp(28px,4vw,56px) 0}
+.shots>div{overflow-x:auto;display:flex;gap:20px;align-items:flex-start}
+.shots img{flex:1 0 auto;width:100%;min-width:860px;height:auto;border-radius:18px;display:block}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+li{background:var(--card);border-radius:18px;padding:22px 24px}
+li:last-child:nth-child(odd){grid-column:1/-1}li p{margin:0}h3{margin:0 0 6px;font-size:19px}
+footer{background:var(--key);color:var(--on)}footer a{color:inherit}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:0 0 32px}dt{font-size:14px;opacity:.85}dd{margin:2px 0 0;font-weight:700}
+footer p{margin:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+@media(max-width:760px){header>div{grid-template-columns:minmax(0,1fr)}.art{width:min(72%,300px);order:-1}ul{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div>
+<div><h1>장단</h1><p class="en">Jangdan</p><p class="lead">그림자극 속 호랑이가 장구를 쳐서 도깨비를 날려 보내는 리듬 게임. 도깨비가 북에 내려앉는 박자에 왼쪽·오른쪽·양손으로 칩니다. 마당이 끝날 때마다 놀이패가 한 명씩 들어와 반주가 두꺼워집니다.</p><nav><a class="go" href="https://github.com/jeiel85/jangdan">GitHub에서 소스 보기</a></nav></div>
+<img class="art" src="icon.webp" width="512" height="512" alt="장단 아이콘">
+</div></header>
+<main>
+<section class="shots"><div><img src="screens.jpg" width="1892" height="640" alt="장단 화면" loading="lazy"></div></section>
+<section><div><h2>이렇게 놉니다</h2><ul>
+<li><h3>치기</h3><p>도깨비는 구름 계단을 한 박에 한 칸씩 내려옵니다. 북에 닿는 순간 그쪽 화면 절반을 칩니다. 줄로 묶인 뚱보 둘은 양손으로 함께.</p></li>
+<li><h3>등불</h3><p>놓치면 종이 뒤의 등불이 어두워집니다. 잘 치면 다시 밝아집니다. 꺼지면 끝나고, 광고를 보고(광고를 없앤 사람은 바로) 한 번 다시 켭니다.</p></li>
+<li><h3>섞여 오는 것</h3><p>막판에 반대쪽으로 건너뛰는 다리 긴 도깨비, 치면 안 되는 고양이, 돈주머니, 마구 두드려야 하는 두꺼비.</p></li>
+<li><h3>신명</h3><p>줄에 걸린 등이 다 켜지면 다음 마디부터 신명이 납니다. 그동안은 어느 쪽을 쳐도 맞고 점수가 두 배입니다.</p></li>
+<li><h3>도깨비 대장</h3><p>네 번째 마당마다 나와 한 마디를 먼저 보여 줍니다. 그대로 따라 칩니다.</p></li>
+<li><h3>놀이패</h3><p>마당이 끝나면 셋 가운데 한 명을 부릅니다(모두 12명). 저마다 돕는 것이 있고, 그 뒤로 그 악기가 반주에 들립니다.</p></li>
+<li><h3>네 장단, 네 곳</h3><p>굿거리·자진모리·동살풀이·휘모리가 마당마다 바뀌고, 곳은 두 마당마다 바뀝니다. 갈수록 빨라집니다.</p></li>
+<li><p><b>창고</b>에서 엽전으로 사는 준비물 5종과 장구 6종.</p></li>
+<li><p><b>과제</b> 30개가 셋씩 걸립니다. 놀던 중에 끝내면 바로 보상을 받고, 새 과제는 그 판이 끝난 뒤에 옵니다.</p></li>
+</ul></div></section>
+</main>
+<footer><div>
+<dl><div><dt>종류</dt><dd>장구 리듬 게임</dd></div><div><dt>기기</dt><dd>Android 8.0 이상</dd></div><div><dt>상태</dt><dd>Google Play 비공개 테스트에 올리는 중</dd></div><div><dt>만든 방법</dt><dd>Kotlin, libGDX</dd></div></dl>
+<p><a href="https://github.com/jeiel85/jangdan">소스 저장소</a><a href="privacy.html">개인정보처리방침</a><a href="https://jeiel85.github.io/ko/">EL Studio의 다른 앱</a></p>
+</div></footer>
+</body>
+</html>
